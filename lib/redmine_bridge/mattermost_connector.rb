@@ -75,27 +75,16 @@ class RedmineBridge::MattermostConnector
     }
 
     case command&.downcase
-    when 'задача', 'задача:', 'issue', 'issue:'
-      ApplicationRecord.transaction do
-        issue = create_issue(issue_attributes)
-
-        ::RedmineBridge::MattermostClient.new(settings, params).issue_created(issue)
-      end
     when 'авария', 'авария:'
-      ApplicationRecord.transaction do
-        issue = create_issue(issue_attributes.merge(priority_id: ACCIDENT_PRIORITY))
-
-        ::RedmineBridge::MattermostClient.new(settings, params).issue_created(issue)
-      end
+      issue_attributes[:priority_id] = ACCIDENT_PRIORITY
+    when 'задача', 'задача:', 'issue', 'issue:'
+      nil
     else
       issue_attributes[:data] = "#{command} #{issue_attributes[:data]}".strip.truncate(250)
-
-      ApplicationRecord.transaction do
-        issue = create_issue(issue_attributes)
-
-        ::RedmineBridge::MattermostClient.new(settings, params).issue_created(issue)
-      end
     end
+
+    issue = ApplicationRecord.transaction { create_issue(issue_attributes) }
+    ::RedmineBridge::MattermostClient.new(settings, params).issue_created(issue)
     true
   rescue ActiveRecord::RecordNotUnique
     nil
