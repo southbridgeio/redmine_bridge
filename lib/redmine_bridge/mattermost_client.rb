@@ -9,8 +9,10 @@ module RedmineBridge
 
     def issue_created(issue)
       RestClient.post(File.join("#{Setting.protocol}://", base_url, 'posts'), payload(issue).to_json, headers)
-    rescue RestClient::InternalServerError
-      Rails.logger.error("RedmineBridge::MattermostClient#issue_created RestClient error: #{payload(issue)}")
+    rescue RestClient::ExceptionWithResponse => error
+      raise unless (400..499).cover?(error.http_code)
+
+      Rails.logger.warn("Mattermost issue confirmation failed: issue_id=#{issue.id} status=#{error.http_code}")
     end
 
     def issue_updated(issue)
