@@ -4,7 +4,7 @@
 
 <% annotations.each do |key, value| %>
 <% value = value.sub("\n", "\n\n") if key == 'description' %>
-**<%= key %>**: <%= value.strip + "\n" %>
+**<%= key %>**: <%= raw(value.strip) + "\n" %>
 <% end %>
 
 
