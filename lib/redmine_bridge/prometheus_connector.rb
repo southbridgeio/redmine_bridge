@@ -75,7 +75,7 @@ class RedmineBridge::PrometheusConnector
     }
     raise ArgumentError if locals.values.all?(&:blank?)
 
-    ApplicationController.render('redmine_bridge/prometheus/description', layout: false, locals: locals)
+    ApplicationController.render('redmine_bridge/prometheus/description', formats: [:text], layout: false, locals: locals)
   rescue StandardError => e
     Airbrake.notify(e) if defined?(Airbrake) && Rails.env.production?
     "<pre>#{JSON.pretty_generate(payload)}</pre>"
